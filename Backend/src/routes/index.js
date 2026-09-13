@@ -1,6 +1,7 @@
 const express = require('express');
 const authRoutes = require('./auth.route');
-const userRoutes = require("./user.routes");
+const tempRoutes = require("./temp.routes");
+const coinRoutes = require("./coin.routes");
 
 const router = express.Router();
 
@@ -11,7 +12,8 @@ router.get('/',(req,res)=>{
 });
 
 router.use("/auth", authRoutes);
-router.use("/user", userRoutes);
+router.use("/coins", coinRoutes);
+router.use("/temp", tempRoutes);
 
 console.log("ROUTES INDEX LOADED");
 module.exports = router;
