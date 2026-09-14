@@ -1,15 +1,8 @@
 require("dotenv").config();
 const { Worker } = require("bullmq");
 const { connectRedis } = require("../config/redis");
-
-const {
-    refreshMarketData,
-} = require("../services/coinGeckoRefresh.service");
-
-const connection = {
-    host: "localhost",
-    port: 6379,
-};
+const { refreshMarketData } = require("../services/coinGeckoRefresh.service");
+const { bullmqConnection } = require("../config/bullmq");
 
 const startWorker = async () => {
     await connectRedis();
@@ -28,7 +21,7 @@ const startWorker = async () => {
             );
         },
         {
-            connection
+            connection: bullmqConnection
         }
     );
 
@@ -47,5 +40,3 @@ const startWorker = async () => {
 };
 
 startWorker();
-
-console.log("Market worker started");

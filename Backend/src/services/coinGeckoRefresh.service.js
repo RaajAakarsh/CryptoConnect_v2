@@ -1,10 +1,5 @@
-const {
-    fetchMarketData
-} = require("./coinGecko.service");
-
-const {
-    setMarketData
-} = require("./marketCache.service");
+const { fetchMarketData } = require("./coinGecko.service");
+const { setMarketData } = require("./marketCache.service");
 
 const refreshMarketData = async () => {
     try {

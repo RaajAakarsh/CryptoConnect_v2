@@ -1,6 +1,4 @@
-const {
-    getMarketData
-} = require("../services/marketCache.service");
+const { getMarketData } = require("../services/marketCache.service");
 
 const getCoins = async (req, res, next) => {
     try {

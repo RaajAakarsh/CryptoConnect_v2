@@ -6,8 +6,18 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
+    
     "worker:market": "node src/workers/market.worker.js",
-    "worker0:market": "nodemon src/workers/market.worker.js"
+    "dev_worker:market": "nodemon src/workers/market.worker.js",
+
+    "worker:binance": "node src/workers/binance.worker.js",
+    "dev_worker:binance": "node src/workers/binance.worker.js",
+
+    "worker:alerts": "node src/workers/alerts/alert.worker.js",
+    "dev_worker:alerts": "node src/workers/alerts/alert.worker.js",
+
+    "worker:alert-processor": "node src/workers/alerts/alert.processor.js",
+    "dev_worker:alert-processor": "node src/workers/alerts/alert.processor.js"
   },
   "keywords": [],
   "author": "",
@@ -22,7 +32,8 @@
     "ioredis": "^6.0.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.10.0",
-    "redis": "^6.2.1"
+    "redis": "^6.2.1",
+    "ws": "^8.21.3"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

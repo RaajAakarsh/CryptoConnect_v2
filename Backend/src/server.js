@@ -8,7 +8,9 @@ const routes = require("./routes");
 const errorHandler = require("./middleware/errorHandler");
 const connectDB = require("./db/mongoose");
 const { connectRedis } = require("./config/redis");
-const {setupMarketScheduler} = require("./queues/market.queue");
+const { setupMarketScheduler } = require("./queues/market.queue");
+const { setupMarketSocket } = require("./websocket/marketSocket");
+const http = require("http");
 
 const cors = require("cors");
 
@@ -21,14 +23,20 @@ app.use(cors());
 app.use("/api", routes);
 app.use(errorHandler);
 
+const server = http.createServer(app);
+
 const startServer = async () => {
     await connectDB();
     await connectRedis();
 
     await setupMarketScheduler();
 
-    app.listen(PORT, () => {
-        console.log(`Server running on port ${PORT}`);
+    setupMarketSocket(server);
+
+    server.listen(PORT, () => {
+        console.log(
+            `Server running on port ${PORT}`
+        );
     });
 };
 

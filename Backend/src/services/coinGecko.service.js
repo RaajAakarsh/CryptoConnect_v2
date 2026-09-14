@@ -1,8 +1,11 @@
-const COINGECKO_URL =
-	"https://api.coingecko.com/api/v3/coins/markets";
+const {
+    COINGECKO_URL,
+    COINGECKO_API_KEY,
+    MARKET_COIN_LIMIT
+} = require("../config/env");
 
 const fetchMarketData = async (currency = "usd") => {
-	const apiKey = process.env.COINGECKO_API_KEY;
+	const apiKey = COINGECKO_API_KEY;
 
 	if (!apiKey) {
 		throw new Error("COINGECKO_API_KEY is not configured");
@@ -10,7 +13,7 @@ const fetchMarketData = async (currency = "usd") => {
 
 	const params = new URLSearchParams({
 		vs_currency: currency.toLowerCase(),
-		per_page: "250",
+		per_page: MARKET_COIN_LIMIT,
 		page: "1",
 	});
 
