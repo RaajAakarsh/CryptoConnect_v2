@@ -1,8 +1,5 @@
 const express = require("express");
-
-const {
-    getCoins
-} = require("../controllers/coin.controller");
+const { getCoins } = require("../controllers/coin.controller");
 
 const router = express.Router();
 

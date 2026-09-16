@@ -103,6 +103,63 @@
 	height: 25px;
 }
 
+/* Numeric lock to eliminate row width jitter */
+#table-col-3,
+#table-col-4,
+#table-col-5,
+#table-col-6,
+#table-col-7 {
+	font-variant-numeric: tabular-nums;
+}
+
+.price-badge {
+	display: inline-block;
+	padding: 4px 10px;
+	border-radius: 6px;
+	font-weight: 600;
+	transition: color 0.4s ease, background 0.4s ease;
+}
+
+/* Green flash on upward tick */
+.tick-flash-up {
+	animation: flashGreen 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+/* Red flash on downward tick */
+.tick-flash-down {
+	animation: flashRed 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes flashGreen {
+	0% {
+		background-color: rgba(0, 255, 102, 0.28);
+		color: #00ff66;
+		text-shadow: 0 0 10px rgba(0, 255, 102, 0.8);
+		transform: scale(1.04);
+	}
+	100% {
+		background-color: transparent;
+		color: inherit;
+		text-shadow: none;
+		transform: scale(1);
+	}
+}
+
+@keyframes flashRed {
+	0% {
+		background-color: rgba(255, 35, 35, 0.28);
+		color: #ff3333;
+		text-shadow: 0 0 10px rgba(255, 35, 35, 0.8);
+		transform: scale(1.04);
+	}
+	100% {
+		background-color: transparent;
+		color: inherit;
+		text-shadow: none;
+		transform: scale(1);
+	}
+}
+
 @media only screen and (max-width: 800px) {
 	.crypto-table-outer-container {
 		overflow-x: scroll;

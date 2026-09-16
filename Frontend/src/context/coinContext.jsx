@@ -1,92 +1,130 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+	createContext,
+	useCallback,
+	useContext,
+	useEffect,
+	useState
+} from "react";
+
 import { AuthContext } from "./authContext";
+import { api } from "../services/api";
+import useMarketWebSocket from "../hooks/useMarketWebSocket";
 
 export const CoinContext = createContext();
-const coinApiKey = import.meta.env.COIN_API_KEY;
 
 const CoinContextProvider = (props) => {
-	const { token, setToken } = useContext(AuthContext);
-	const [track2, setTrack2] = useState(1);
-	const [track, setTrack] = useState(1);
+	const { token } = useContext(AuthContext);
+
 	const [allCoin, setAllCoin] = useState([]);
 	const [watchList, setWatchList] = useState([]);
 	const [watchListDisp, setWatchListDisp] = useState([]);
+
 	const [currency, setCurrency] = useState({
 		name: "usd",
-		symbol: "$",
+		symbol: "$"
 	});
 
+	const [loading, setLoading] = useState(true);
+	const [error, setError] = useState("");
+
 	const fetchAllCoin = async () => {
-		const options = {
-			method: "GET",
-			headers: {
-				accept: "application/json",
-				"x-cg-demo-api-key": "CG-jm4HdEjN3DSpc1wCNfBZTRMb",
-			},
-		};
+		try {
+			setLoading(true);
+			setError("");
 
-		fetch(
-			`https://api.coingecko.com/api/v3/coins/markets?vs_currency=${currency.name}`,
-			options
-		)
-			.then((response) => response.json())
-			.then((response) => setAllCoin(response))
-			.catch((err) => console.error(err));
-	};
+			const data = await api("/api/coins");
 
-	const getWatchlistCoins = () => {
-		setToken(localStorage.getItem("token"));
-
-		if (token) {
-			const url = "https://crypto-connect-api.vercel.app/api/v1/watchlist/";
-			const headers = {
-				Authorization: `Bearer ${token}`,
-				"Content-Type": "application/json",
-			};
-
-			fetch(url, {
-				method: "GET",
-				headers,
-			})
-				.then((response) => {
-					if (response.ok) {
-						return response.json();
-					} else {
-						throw new Error(
-							`Error getting watchlist coins: ${response.status}`
-						);
-					}
-				})
-				.then((watchlistCoins) => {
-					setWatchList(watchlistCoins);
-				})
-				.catch((error) => {
-					console.error("Error getting watchlist coins:", error);
-				});
+			setAllCoin(Array.isArray(data) ? data : []);
+		} catch (error) {
+			console.error("Error fetching market data:", error);
+			setError(error.message);
+		} finally {
+			setLoading(false);
 		}
 	};
 
-	// useEffect(() => {
-	// 	fetchAllCoin();
-	// }, [currency, track2]);
+	const getWatchlistCoins = async () => {
+		if (!token) {
+			setWatchList([]);
+			return;
+		}
 
-	// useEffect(() => {
-	// 	getWatchlistCoins();
-	// }, [token, track]);
+		try {
+			const data = await api("/api/watchlist");
+
+			const watchlistIds = Array.isArray(data)
+				? data.map((item) =>
+					typeof item === "string"
+						? item
+						: item.coinGeckoId
+				)
+				: [];
+
+			setWatchList(watchlistIds);
+		} catch (error) {
+			console.error("Error getting watchlist:", error);
+			setWatchList([]);
+		}
+	};
+
+	const handleTicker = useCallback((ticker) => {		
+		setAllCoin((currentCoins) =>
+			currentCoins.map((coin) => {
+				if (coin.binanceSymbol !== ticker.symbol) {
+					return coin;
+				}
+
+				return {
+					...coin,
+					current_price: ticker.price,
+					price_change_24h: ticker.priceChange,
+					price_change_percentage_24h:
+						ticker.priceChangePercent,
+					high_24h: ticker.high24h,
+					low_24h: ticker.low24h
+				};
+			})
+		);
+	}, []);
+
+	useMarketWebSocket({
+		onTicker: handleTicker
+	});
+
+	useEffect(() => {
+		fetchAllCoin();
+	}, []);
+
+	useEffect(() => {
+		getWatchlistCoins();
+	}, [token]);
+
+	useEffect(() => {
+		const filteredCoins = allCoin.filter((coin) =>
+			watchList.includes(coin.id)
+		);
+
+		setWatchListDisp(filteredCoins);
+	}, [allCoin, watchList]);
 
 	const contextValue = {
 		allCoin,
-		currency,
-		setCurrency,
-		watchListDisp,
-		watchList,
-		track,
-		setTrack,
-	};
+		setAllCoin,
 
-	// useEffect(() => {
-	// 	setWatchListDisp(allCoin.filter((coin) => watchList.includes(coin.id)));
-	// }, [allCoin, watchList]);
+		currency,
+		// setCurrency,
+
+		watchList,
+		setWatchList,
+
+		watchListDisp,
+
+		loading,
+		error,
+
+		fetchAllCoin,
+		getWatchlistCoins
+	};
 
 	return (
 		<CoinContext.Provider value={contextValue}>

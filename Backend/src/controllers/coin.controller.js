@@ -1,17 +1,33 @@
-const { getMarketData } = require("../services/marketCache.service");
+const {
+    getMarketData,
+    getBinanceMapping
+} = require("../services/marketCache.service");
 
 const getCoins = async (req, res, next) => {
     try {
-        const data = await getMarketData();
+        const coins = await getMarketData();
+        const mapping = await getBinanceMapping();
 
-        if (!data) {
+        if (!coins) {
             return res.status(503).json({
-                message: "Market data is temporarily unavailable"
+                message: "Market data unavailable"
             });
         }
 
-        res.status(200).json(data);
+        const mappingByCoinId = new Map(
+            (mapping || []).map((item) => [
+                item.coinGeckoId,
+                item.binanceSymbol
+            ])
+        );
 
+        const enrichedCoins = coins.map((coin) => ({
+            ...coin,
+            binanceSymbol:
+                mappingByCoinId.get(coin.id) || null
+        }));
+
+        res.json(enrichedCoins);
     } catch (error) {
         next(error);
     }

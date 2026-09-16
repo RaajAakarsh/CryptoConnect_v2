@@ -1,70 +1,102 @@
-import { useContext, useState } from "react";
+import { useContext, useState, useEffect, useMemo } from "react";
 import "./table.css";
 import { CoinContext } from "../../context/coinContext";
 import { AuthContext } from "../../context/authContext";
+import { api } from "../../services/api";
+import PriceCell from "./PriceCell";
+
 import watchlist from "../../assets/watchlist.png";
 import starred from "../../assets/starred.png";
 import next from "../../assets/next.png";
 import previous from "../../assets/Previous.png";
 import not_starred from "../../assets/not_starred.png";
 
+const PAGE_SIZE = 10;
+
 const CryptoTable = ({ displayCoin }) => {
+	const totalCoins = Array.isArray(displayCoin)
+		? displayCoin.length
+		: 0;
+
 	const [startData, setStartData] = useState(0);
 	const [endData, setEndData] = useState(10);
-	const { currency, track, setTrack, watchList } = useContext(CoinContext);
-	const { isAuthenticated, token, setToken } = useContext(AuthContext);
+	const {
+		currency,
+		watchList,
+		getWatchlistCoins
+	} = useContext(CoinContext);
+	const { isAuthenticated } = useContext(AuthContext);
 
 	const handleNext = () => {
-		if (endData === 100) {
-			setStartData(0);
-			setEndData(10);
-		} else {
-			setStartData(startData + 10);
-			setEndData(endData + 10);
+		if (startData + PAGE_SIZE >= totalCoins) {
+			return;
 		}
+
+		setStartData(startData + PAGE_SIZE);
+		setEndData(endData + PAGE_SIZE);
 	};
 
 	const handlePrev = () => {
 		if (startData === 0) {
-			setStartData(90);
-			setEndData(100);
-		} else {
-			setStartData(startData - 10);
-			setEndData(endData - 10);
+			return;
 		}
+
+		setStartData(startData - PAGE_SIZE);
+		setEndData(endData - PAGE_SIZE);
 	};
 
-	const handleStarred = (coinId) => {
-		setToken(localStorage.getItem("token"));
+	const handleStarred = async (coin) => {
+		if (!isAuthenticated || !coin?.id) {
+			return;
+		}
 
-		if (token && coinId) {
-			const url =
-				"https://crypto-connect-api.vercel.app/api/v1/watchlist/starred";
-			const headers = {
-				Authorization: `Bearer ${token}`,
-				"Content-Type": "application/json",
-			};
+		try {
+			const isStarred = watchList.includes(coin.id);
 
-			fetch(url, {
-				method: "PATCH",
-				headers,
-				body: JSON.stringify({ coinId }),
-			})
-				.then((response) => {
-					if (response.ok) {
-						return response.json();
-					} else {
-						throw new Error(`Error updating watched coins: ${response.status}`);
+			if (isStarred) {
+				await api(
+					`/api/watchlist/${coin.id}`,
+					{
+						method: "DELETE"
 					}
-				})
-				.then(() => {
-					setTrack(track + 1);
-				})
-				.catch((error) => {
-					console.error("Error updating watched coins:", error);
-				});
+				);
+			} else {
+				await api(
+					"/api/watchlist",
+					{
+						method: "POST",
+						body: JSON.stringify({
+							coinGeckoId: coin.id,
+							symbol: coin.symbol,
+							name: coin.name,
+							binanceSymbol:
+								coin.binanceSymbol
+						})
+					}
+				);
+			}
+
+			await getWatchlistCoins();
+		} catch (error) {
+			console.error(
+				"Error updating watchlist:",
+				error
+			);
 		}
 	};
+
+	const coinListKey = useMemo(() => {
+		if (!Array.isArray(displayCoin)) {
+			return "";
+		}
+
+		return displayCoin.map((coin) => coin.id).join("|");
+	}, [displayCoin]);
+
+	useEffect(() => {
+		setStartData(0);
+		setEndData(PAGE_SIZE);
+	}, [coinListKey]);
 
 	return (
 		<>
@@ -75,13 +107,13 @@ const CryptoTable = ({ displayCoin }) => {
 						style={
 							isAuthenticated
 								? {
-										gridTemplateColumns:
-											"0.5fr 0.5fr 2fr 1.5fr 1.5fr 1.5fr 1.5fr 1.5fr",
-								  }
+									gridTemplateColumns:
+										"0.5fr 0.5fr 2fr 1.5fr 1.5fr 1.5fr 1.5fr 1.5fr",
+								}
 								: {
-										gridTemplateColumns:
-											"0.5fr 2fr 1.5fr 1.5fr 1.5fr 1.5fr 1.5fr",
-								  }
+									gridTemplateColumns:
+										"0.5fr 2fr 1.5fr 1.5fr 1.5fr 1.5fr 1.5fr",
+								}
 						}
 					>
 						<p id="table-col-1">#</p>
@@ -101,23 +133,23 @@ const CryptoTable = ({ displayCoin }) => {
 						displayCoin.slice(startData, endData).map((item, index) => (
 							<div
 								className="crypto-table-layout"
-								key={index}
+								key={item.id}
 								style={
 									isAuthenticated
 										? {
-												gridTemplateColumns:
-													"0.5fr 0.5fr 2fr 1.5fr 1.5fr 1.5fr 1.5fr 1.5fr",
-										  }
+											gridTemplateColumns:
+												"0.5fr 0.5fr 2fr 1.5fr 1.5fr 1.5fr 1.5fr 1.5fr",
+										}
 										: {
-												gridTemplateColumns:
-													"0.5fr 2fr 1.5fr 1.5fr 1.5fr 1.5fr 1.5fr",
-										  }
+											gridTemplateColumns:
+												"0.5fr 2fr 1.5fr 1.5fr 1.5fr 1.5fr 1.5fr",
+										}
 								}
 							>
 								<p id="table-col-1">{item.market_cap_rank}</p>
 								{isAuthenticated && (
 									<p id="table-col-8">
-										<button onClick={() => handleStarred(item.id)}>
+										<button onClick={() => handleStarred(item)}>
 											<img
 												src={
 													watchList.includes(item.id) ? starred : not_starred
@@ -131,9 +163,15 @@ const CryptoTable = ({ displayCoin }) => {
 									<img src={item.image} alt="" />
 									<p>{item.name + "  " + item.symbol.toUpperCase()}</p>
 								</div>
-								<p id="table-col-3">
+								{/* <p id="table-col-3">
 									{currency.symbol} {item.current_price.toLocaleString()}
-								</p>
+								</p> */}
+								<div id="table-col-3">
+									<PriceCell
+										price={item.current_price}
+										currencySymbol={currency.symbol}
+									/>
+								</div>
 								<p
 									id="table-col-4"
 									className={
@@ -160,7 +198,9 @@ const CryptoTable = ({ displayCoin }) => {
 								<img src={previous} alt="" />
 							</button>
 							<p>
-								{startData} - {endData}
+								{totalCoins === 0
+									? "0 - 0"
+									: `${startData + 1} - ${Math.min(endData, totalCoins)}`}
 							</p>
 							<button className="pagination-next" onClick={handleNext}>
 								<img src={next} alt="" />

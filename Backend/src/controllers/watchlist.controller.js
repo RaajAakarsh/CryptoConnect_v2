@@ -22,7 +22,7 @@ const addCoin = async (req, res, next) => {
 
         const watchlistItem =
             await addToWatchlist({
-                userId: req.user._id,
+                userId: req.user.userId,
                 coinGeckoId,
                 symbol,
                 name,
@@ -48,7 +48,7 @@ const getWatchlist = async (req, res, next) => {
     try {
         const watchlist =
             await getUserWatchlist(
-                req.user._id
+                req.user.userId
             );
 
         res.status(200).json(watchlist);
@@ -61,7 +61,7 @@ const removeCoin = async (req, res, next) => {
     try {
         const item =
             await removeFromWatchlist(
-                req.user._id,
+                req.user.userId,
                 req.params.coinGeckoId
             );
 

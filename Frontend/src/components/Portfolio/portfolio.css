@@ -25,6 +25,11 @@
     text-shadow: 0 0 10px white;
 }
 
+.price-alert-button{
+	margin-left: 15px;
+	background-image: linear-gradient(to right, #ffffff, #40dfe4, #30dd8a, #269660);
+}
+
 .portfolio-header {
 	margin: 10px 0;
 	border-radius: 100px;
@@ -35,6 +40,7 @@
 	justify-content: space-between;
 	font-size: 20px;
 	font-weight: 500;
+	margin-right: 20px;
 }
 
 .portfolio-header p {

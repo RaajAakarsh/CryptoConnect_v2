@@ -1,9 +1,5 @@
 const { Worker } = require("bullmq");
-
-const connection = {
-    host: "localhost",
-    port: 6379
-};
+const {bullmqConnection} = require("../../config/bullmq")
 
 const worker = new Worker(
     "alerts",
@@ -18,7 +14,7 @@ const worker = new Worker(
         // persisted as triggered in MongoDB.
     },
     {
-        connection
+        connection : bullmqConnection
     }
 );
 

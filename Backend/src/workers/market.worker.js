@@ -7,6 +7,18 @@ const { bullmqConnection } = require("../config/bullmq");
 const startWorker = async () => {
     await connectRedis();
 
+    console.log("Market worker started");
+
+    try {
+        console.log("Running initial market refresh...");
+        await refreshMarketData();
+    } catch (error) {
+        console.error(
+            "Initial market refresh failed:",
+            error
+        );
+    }
+
     const marketWorker = new Worker(
         "market-refresh",
         async (job) => {
@@ -36,7 +48,7 @@ const startWorker = async () => {
         );
     });
 
-    console.log("Market worker started");
+    console.log("Market worker ready");
 };
 
 startWorker();

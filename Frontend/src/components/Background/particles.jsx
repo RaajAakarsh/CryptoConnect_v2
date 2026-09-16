@@ -8,7 +8,7 @@ const ParticlesComponent = (props) => {
 	}, []);
 
 	const particlesLoaded = useCallback(async (container) => {
-		console.log("Particles loaded", container);
+		console.log("Particles loaded");
 	}, []);
 
 	const options = useMemo(

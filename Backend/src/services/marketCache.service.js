@@ -6,10 +6,7 @@ const BINANCE_MAPPING_KEY = "market:binance:mapping";
 const setMarketData = async (data) => {
     await redisClient.set(
         MARKET_KEY,
-        JSON.stringify(data),
-        {
-            EX: 600
-        }
+        JSON.stringify(data)
     );
 };
 

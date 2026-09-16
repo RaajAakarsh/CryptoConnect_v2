@@ -15,6 +15,7 @@ const refreshMarketData = async () => {
 
     } catch (error) {
         console.error("Failed to refresh CoinGecko data:", error);
+        throw error;
     }
 };
 

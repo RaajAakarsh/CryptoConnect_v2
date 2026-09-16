@@ -74,11 +74,11 @@ const createAlert = async (req, res, next) => {
 const getAlerts = async (req, res, next) => {
     try {
         const alerts = await Alert.find({
-            user: req.user._id
+            user: req.user.userId
         }).sort({
             createdAt: -1
         });
-
+        
         res.status(200).json(alerts);
 
     } catch (error) {
@@ -90,7 +90,7 @@ const deleteAlert = async (req, res, next) => {
     try {
         const alert = await Alert.findOneAndDelete({
             _id: req.params.id,
-            user: req.user._id
+            user: req.user.userId
         });
 
         if (!alert) {

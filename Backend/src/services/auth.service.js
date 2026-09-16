@@ -1,5 +1,6 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const {JWT_SECRET} = require("../config/env");
 
 const User = require("../models/User");
 
@@ -32,7 +33,7 @@ const signupUser = async ({
             userId: user._id,
             email: user.email
         },
-        process.env.JWT_SECRET,
+        JWT_SECRET,
         {
             expiresIn: "7d"
         }
@@ -79,7 +80,7 @@ const signinUser = async ({
             userId: user._id,
             email: user.email
         },
-        process.env.JWT_SECRET,
+        JWT_SECRET,
         {
             expiresIn: "7d"
         }

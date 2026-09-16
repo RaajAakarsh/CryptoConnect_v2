@@ -1,7 +1,8 @@
 .watchlist-crypto-table-container {
 	max-width: 95%;
 	margin: auto;
-	backdrop-filter: blur(5px);
+	/* backdrop-filter: blur(5px); */
+	background: rgba(18, 18, 20, 0.5);
 	border-radius: 15px;
 	margin-top: 10px;
 }
@@ -66,6 +67,16 @@
 	height: 25px;
 }
 
+.watchlist-crypto-table-layout #table-col-9  {
+	display: flex;
+	justify-content: end;
+}
+
+.watchlist-crypto-table-layout #table-col-9 img {
+	height: 35px;
+	cursor: pointer;
+}
+
 .watchlist-crypto-table-pagination-container {
 	padding: 0 20px;
 	display: flex;
@@ -97,10 +108,18 @@
 	background: transparent;
 	cursor: pointer;
 	border: none;
+	display: flex;
+    align-items: center;
+    justify-content: center;
+	min-width: 25px;
+    min-height: 25px;
 }
 
 .watchlist-crypto-table-pagination button img {
 	height: 25px;
+    width: 25px;
+    object-fit: contain;
+    display: block;
 }
 
 @media only screen and (max-width: 800px) {

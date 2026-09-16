@@ -9,12 +9,19 @@ const setupMarketScheduler = async () => {
     await marketQueue.upsertJobScheduler(
         "coingecko-refresh",
         {
-            // every: 10 * 60 * 1000
-            every: 1000
+            every: 10 * 60 * 1000
+            // every: 1000
         },
         {
             name: "refresh-market",
-            data: {}
+            data: {},
+            opts: {
+                attempts: 3,
+                backoff: {
+                    type: "exponential",
+                    delay: 5000
+                }
+            }
         }
     );
 

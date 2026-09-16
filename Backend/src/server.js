@@ -10,13 +10,12 @@ const connectDB = require("./db/mongoose");
 const { connectRedis } = require("./config/redis");
 const { setupMarketScheduler } = require("./queues/market.queue");
 const { setupMarketSocket } = require("./websocket/marketSocket");
+const {PORT} = require("./config/env");
 const http = require("http");
 
 const cors = require("cors");
 
 const app = express();
-
-const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 app.use(cors());
