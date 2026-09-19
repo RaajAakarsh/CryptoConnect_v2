@@ -6,6 +6,20 @@ const { MARKET_CHANNEL } = require("../../services/marketPubSub.service");
 const { evaluateTicker } = require("../../services/alert.service");
 const { alertQueue } = require("../../queues/alert.queue");
 const connectDB = require("../../db/mongoose");
+const {
+    alertEvaluationsTotal,
+    alertTriggersTotal,
+    alertEvaluationErrorsTotal,
+    alertRegistry
+} = require("../../metrics/metrics");
+
+const { METRICS_PORT } = require("../../config/env");
+const { startMetricsServer } = require("../../metrics/metricsServer");
+
+startMetricsServer(
+    METRICS_PORT,
+    alertRegistry
+);
 
 const start = async () => {
     await connectDB();
@@ -24,17 +38,20 @@ const start = async () => {
 
     await subscriber.subscribe(
         MARKET_CHANNEL,
+
         async (message) => {
             try {
-                const ticker =
-                    JSON.parse(message);
+                const ticker = JSON.parse(message);
 
-                const alert =
-                    await evaluateTicker(ticker);
+                alertEvaluationsTotal.inc();
+
+                const alert = await evaluateTicker(ticker);
 
                 if (!alert) {
                     return;
                 }
+
+                alertTriggersTotal.inc();
 
                 await alertQueue.add(
                     "alert-triggered",
@@ -52,6 +69,8 @@ const start = async () => {
                     `Alert triggered: ${alert.symbol} ${alert.condition} ${alert.targetPrice}`
                 );
             } catch (error) {
+                alertEvaluationErrorsTotal.inc();
+
                 console.error(
                     "Alert evaluation failed:",
                     error

@@ -23,7 +23,9 @@ const env = {
         process.env.BINANCE_WS_URL,
 
     MARKET_COIN_LIMIT:
-        Number(process.env.MARKET_COIN_LIMIT) || 250
+        Number(process.env.MARKET_COIN_LIMIT) || 250,
+
+    METRICS_PORT: Number(process.env.METRICS_PORT) || 9101,
 };
 
 module.exports = env;

@@ -1,0 +1,40 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+
+  - job_name: "backend"
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - "backend:3000"
+
+  - job_name: "market-worker"
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - "market-worker:9102"
+
+  - job_name: "binance-worker"
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - "binance-worker:9103"
+
+  - job_name: "alert-worker"
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - "alert-worker:9104"
+
+  - job_name: "alert-processor"
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - "alert-processor:9105"
+
+  - job_name: "redis"
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - "redis-exporter:9121"

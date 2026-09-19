@@ -10,12 +10,21 @@ const connectDB = require("./db/mongoose");
 const { connectRedis } = require("./config/redis");
 const { setupMarketScheduler } = require("./queues/market.queue");
 const { setupMarketSocket } = require("./websocket/marketSocket");
-const {PORT} = require("./config/env");
+const { PORT } = require("./config/env");
 const http = require("http");
+const metricsMiddleware = require("./middleware/metrics");
+const { backendRegistry } = require("./metrics/metrics");
 
 const cors = require("cors");
 
 const app = express();
+
+app.use(metricsMiddleware);
+
+app.get("/metrics", async (req, res) => {
+    res.set("Content-Type", backendRegistry.contentType);
+    res.end(await backendRegistry.metrics());
+});
 
 app.use(express.json());
 app.use(cors());

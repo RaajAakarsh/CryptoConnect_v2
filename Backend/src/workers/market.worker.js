@@ -3,6 +3,14 @@ const { Worker } = require("bullmq");
 const { connectRedis } = require("../config/redis");
 const { refreshMarketData } = require("../services/coinGeckoRefresh.service");
 const { bullmqConnection } = require("../config/bullmq");
+const { startMetricsServer } = require("../metrics/metricsServer");
+const { marketRegistry } = require("../metrics/metrics");
+const { METRICS_PORT } = require("../config/env");
+
+startMetricsServer(
+    METRICS_PORT,
+    marketRegistry
+);
 
 const startWorker = async () => {
     await connectRedis();

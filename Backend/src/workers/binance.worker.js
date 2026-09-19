@@ -4,8 +4,22 @@ const { buildBinanceStreams } = require("../services/binanceStream.service");
 const { setBinanceTicker } = require("../services/marketCache.service");
 const { normalizeTicker } = require("../services/binanceStream.service");
 const { publishTicker } = require("../services/marketPubSub.service");
-const { BINANCE_WS_URL } = require("../config/env");
+const { BINANCE_WS_URL, METRICS_PORT } = require("../config/env");
 const { setBinanceMapping } = require("../services/marketCache.service");
+
+const {
+    binanceConnectionStatus,
+    binanceReconnectsTotal,
+    binanceTickersTotal,
+    binanceRegistry
+} = require("../metrics/metrics");
+
+const { startMetricsServer } = require("../metrics/metricsServer");
+
+startMetricsServer(
+    METRICS_PORT,
+    binanceRegistry
+);
 
 let ws;
 let reconnectTimer;
@@ -19,6 +33,8 @@ const connect = () => {
 
     ws.on("open", async () => {
         console.log("Connected to Binance");
+
+        binanceConnectionStatus.set(1);
 
         reconnectAttempt = 0;
 
@@ -45,6 +61,8 @@ const connect = () => {
                 return;
             }
 
+            binanceTickersTotal.inc();
+
             const ticker = normalizeTicker(message);
             await setBinanceTicker(ticker);
             await publishTicker(ticker);
@@ -67,6 +85,9 @@ const connect = () => {
         console.log(
             `Binance connection closed: ${code} ${reason.toString()}`
         );
+
+        binanceConnectionStatus.set(0);
+        binanceReconnectsTotal.inc();
 
         clearTimeout(connectionRenewalTimer);
 

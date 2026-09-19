@@ -1,20 +1,50 @@
 const { Worker } = require("bullmq");
-const {bullmqConnection} = require("../../config/bullmq")
+const { bullmqConnection } = require("../../config/bullmq")
+const {
+    alertJobsProcessedTotal,
+    alertJobsFailedTotal,
+    alertJobDuration
+} = require("../../metrics/metrics");
+
+const { startMetricsServer } = require("../../metrics/metricsServer");
+const { METRICS_PORT } = require("../../config/env");
+const { alertProcessorRegistry } = require("../../metrics/metrics");
+
+startMetricsServer(
+    METRICS_PORT,
+    alertProcessorRegistry
+);
 
 const worker = new Worker(
     "alerts",
     async (job) => {
-        console.log(
-            "Processing alert:",
-            job.data
-        );
+        const start = process.hrtime();
 
-        // Notification delivery will be added here.
-        // For now, the alert has already been
-        // persisted as triggered in MongoDB.
+        try {
+            console.log(
+                "Processing alert:",
+                job.data
+            );
+
+            // Notification delivery will be added here.
+            // For now, the alert has already been
+            // persisted as triggered in MongoDB.
+
+            alertJobsProcessedTotal.inc();
+        } catch (error) {
+            alertJobsFailedTotal.inc();
+            throw error;
+        } finally {
+            const duration = process.hrtime(start);
+
+            const durationInSeconds =
+                duration[0] + duration[1] / 1e9;
+
+            alertJobDuration.observe(durationInSeconds);
+        }
     },
     {
-        connection : bullmqConnection
+        connection: bullmqConnection
     }
 );
 

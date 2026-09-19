@@ -1,6 +1,17 @@
 const { WebSocketServer } = require("ws");
 const { redisClient } = require("../config/redis");
 const { MARKET_CHANNEL } = require("../services/marketPubSub.service");
+const {
+    backendRegistry,
+    websocketConnections
+} = require("../metrics/metrics");
+const { startMetricsServer } = require("../metrics/metricsServer");
+const { METRICS_PORT } = require("../config/env");
+
+startMetricsServer(
+    METRICS_PORT,
+    backendRegistry
+);
 
 const setupMarketSocket = (server) => {
     const wss = new WebSocketServer({
@@ -20,6 +31,8 @@ const setupMarketSocket = (server) => {
     const clients = new Set();
 
     wss.on("connection", (socket) => {
+        websocketConnections.inc();
+
         console.log(
             "Frontend WebSocket connected"
         );
@@ -27,6 +40,8 @@ const setupMarketSocket = (server) => {
         clients.add(socket);
 
         socket.on("close", () => {
+            websocketConnections.dec();
+
             clients.delete(socket);
 
             console.log(
