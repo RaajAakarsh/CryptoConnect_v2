@@ -167,6 +167,5 @@ module.exports = {
     removeAlertFromIndex,
     updateAlertInIndex,
     getMatchingAlertIds,
-    rebuildIndex,
-    reconcileIndex
+    rebuildIndex
 };

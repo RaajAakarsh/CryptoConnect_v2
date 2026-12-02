@@ -61,4 +61,4 @@ worker.on("failed", (job, error) => {
 
 console.log(
     "Alert processor started"
-);f
+);
