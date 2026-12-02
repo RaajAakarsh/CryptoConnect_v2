@@ -36,12 +36,8 @@ const connect = () => {
 
         binanceConnectionStatus.set(1);
 
-        reconnectAttempt = 0;
-
         try {
             await subscribe();
-
-            scheduleConnectionRenewal();
         } catch (error) {
             console.error(
                 "Binance subscription failed:",
@@ -54,16 +50,29 @@ const connect = () => {
 
     ws.on("message", async (data) => {
         try {
-            const message =
-                JSON.parse(data.toString());
+            const message = JSON.parse(data.toString());
 
-            if (!message.s) {
+            if (message.result === null && message.id) {
+                console.log("Binance subscription confirmed!");
+                reconnectAttempt = 0;         
+                scheduleConnectionRenewal();
+                return;
+            }
+
+            if (message.error) {
+                console.error("Binance subscription error:", message.error);
+                ws.close();
+                return;
+            }
+
+            const tickerData = message.data || message;
+            if (!tickerData.s) {
                 return;
             }
 
             binanceTickersTotal.inc();
 
-            const ticker = normalizeTicker(message);
+            const ticker = normalizeTicker(tickerData);
             await setBinanceTicker(ticker);
             await publishTicker(ticker);
 
@@ -119,7 +128,7 @@ const subscribe = async () => {
     );
 
     console.log(
-        `Subscribed to ${streams.length} Binance streams`
+        `Subscribed to Binance streams`
     );
 };
 

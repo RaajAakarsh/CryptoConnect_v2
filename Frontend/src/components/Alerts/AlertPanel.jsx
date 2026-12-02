@@ -27,12 +27,12 @@ const AlertPanel = ({ isOpen = true, onClose = () => { } }) => {
     };
 
     useEffect(() => {
-        if (isAuthenticated) {
+        if (isAuthenticated && isOpen) {
             fetchAlerts();
-        } else {
+        } else if (!isAuthenticated) {
             setAlerts([]);
         }
-    }, [isAuthenticated]);
+    }, [isAuthenticated, isOpen]);
 
     const handleCreateAlert = async (event) => {
         event.preventDefault();
@@ -88,6 +88,31 @@ const AlertPanel = ({ isOpen = true, onClose = () => { } }) => {
             );
         } catch (error) {
             console.error("Error deleting alert:", error);
+        }
+    };
+
+    const handleTogglePause = async (alert) => {
+        const currentStatus =
+            alert.status || (alert.triggered ? "triggered" : "active");
+
+        if (currentStatus === "triggered") {
+            return;
+        }
+
+        const action = currentStatus === "active" ? "pause" : "resume";
+
+        try {
+            const updated = await api(`/api/alerts/${alert._id}/${action}`, {
+                method: "PATCH"
+            });
+
+            setAlerts((currentAlerts) =>
+                currentAlerts.map((item) =>
+                    item._id === alert._id ? updated : item
+                )
+            );
+        } catch (error) {
+            console.error(`Error trying to ${action} alert:`, error);
         }
     };
 
@@ -231,77 +256,95 @@ const AlertPanel = ({ isOpen = true, onClose = () => { } }) => {
                                 No active alerts set.
                             </p>
                         ) : (
-                            alerts.map((alert) => (
-                                <div
-                                    className="alert-card"
-                                    key={alert._id}
-                                >
-                                    <div className="alert-card-left">
-                                        <div className="coin-avatar">
-                                            {alert.symbol
-                                                .slice(0, 3)
-                                                .toUpperCase()}
+                            alerts.map((alert) => {
+                                const status =
+                                    alert.status ||
+                                    (alert.triggered ? "triggered" : "active");
+
+                                return (
+                                    <div
+                                        className="alert-card"
+                                        key={alert._id}
+                                    >
+                                        <div className="alert-card-left">
+                                            <div className="coin-avatar">
+                                                {alert.symbol
+                                                    .slice(0, 3)
+                                                    .toUpperCase()}
+                                            </div>
+
+                                            <div className="coin-info">
+                                                <div className="coin-title">
+                                                    <strong>
+                                                        {alert.symbol.toUpperCase()}
+                                                    </strong>
+
+                                                    <span className="coin-sym">
+                                                        {alert.binanceSymbol}
+                                                    </span>
+                                                </div>
+
+                                                <div className="condition-line">
+                                                    <span
+                                                        className={`cond-tag ${alert.condition}`}
+                                                    >
+                                                        {alert.condition.toUpperCase()}
+                                                    </span>
+
+                                                    <span className="price-val">
+                                                        $
+                                                        {Number(
+                                                            alert.targetPrice
+                                                        ).toLocaleString()}
+                                                    </span>
+                                                </div>
+
+                                                <span
+                                                    className={`status-pill ${status}`}
+                                                >
+                                                    {status
+                                                        .charAt(0)
+                                                        .toUpperCase() +
+                                                        status.slice(1)}
+                                                </span>
+                                            </div>
                                         </div>
 
-                                        <div className="coin-info">
-                                            <div className="coin-title">
-                                                <strong>
-                                                    {alert.name ||
-                                                        alert.symbol.toUpperCase()}
-                                                </strong>
-
-                                                <span className="coin-sym">
-                                                    {alert.symbol.toUpperCase()}
-                                                </span>
-                                            </div>
-
-                                            <div className="condition-line">
-                                                <span
-                                                    className={`cond-tag ${alert.condition}`}
+                                        <div className="alert-card-actions">
+                                            {status !== "triggered" && (
+                                                <button
+                                                    type="button"
+                                                    className="btn-toggle-status"
+                                                    onClick={() =>
+                                                        handleTogglePause(alert)
+                                                    }
                                                 >
-                                                    {alert.condition.toUpperCase()}
-                                                </span>
+                                                    {status === "active"
+                                                        ? "Pause"
+                                                        : "Resume"}
+                                                </button>
+                                            )}
 
-                                                <span className="price-val">
-                                                    $
-                                                    {Number(
-                                                        alert.targetPrice
-                                                    ).toLocaleString()}
-                                                </span>
-                                            </div>
-
-                                            <span
-                                                className={`status-pill ${alert.triggered
-                                                        ? "triggered"
-                                                        : "active"
-                                                    }`}
+                                            <button
+                                                type="button"
+                                                className="btn-delete"
+                                                onClick={() =>
+                                                    handleDeleteAlert(alert._id)
+                                                }
+                                                title="Delete Alert"
                                             >
-                                                {alert.triggered
-                                                    ? "Triggered"
-                                                    : "Active"}
-                                            </span>
+                                                <img
+                                                    style={{
+                                                        height: "25px"
+                                                    }}
+                                                    src={delete_icon}
+                                                    alt="delete"
+                                                />
+                                            </button>
                                         </div>
                                     </div>
-
-                                    <button
-                                        className="btn-delete"
-                                        onClick={() =>
-                                            handleDeleteAlert(
-                                                alert._id
-                                            )
-                                        }
-                                        title="Delete Alert"
-                                    >
-                                        <img
-                                            style={{
-                                                height: "25px"
-                                            }}
-                                            src={delete_icon}
-                                            alt="delete"
-                                        />
-                                    </button>
-                                </div>
-                            ))
+                                );
+                            })
                         )}
                     </div>
                 </section>

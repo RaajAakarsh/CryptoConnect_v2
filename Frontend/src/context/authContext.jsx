@@ -6,27 +6,33 @@ export const AuthContext = createContext();
 const AuthContextProvider = (props) => {
 	const [showSignup, setShowSignup] = useState(false);
 	const [showSignin, setShowSignin] = useState(false);
-	const [isAuthenticated, SetisAuthenticated] = useState(false);
+	const [isAuthenticated, setisAuthenticated] = useState(false);
 	const [token, setToken] = useState(localStorage.getItem("token") || "");
 	const [user, setUser] = useState("");
 	const [chat, setChat] = useState(false);
 
 	useEffect(() => {
 		if (localStorage.getItem("token")) {
-			SetisAuthenticated(true);
+			setisAuthenticated(true);
 			setShowSignin(false);
 			setShowSignup(false);
 		} else {
 			setShowSignup(false);
 			setShowSignin(false);
-			SetisAuthenticated(false);
+			setisAuthenticated(false);
 		}
 
 		if (token && typeof token === "string" && token !== "") {
 			try {
 				const decodedToken = jwtDecode(token);
+				const isExpired = decodedToken.exp * 1000 < Date.now();
+				if (isExpired) {
+					localStorage.removeItem("token");
+					setisAuthenticated(false);
+				} 
+				
 				if (decodedToken) {
-					setUser(decodedToken.name);
+					setUser(decodedToken.firstname);
 				}
 			} catch (error) {
 				console.error("Failed to decode token:", error);
@@ -41,7 +47,6 @@ const AuthContextProvider = (props) => {
 		token,
 		setShowSignup,
 		setShowSignin,
-		SetisAuthenticated,
 		setToken,
 		setUser,
 		user,

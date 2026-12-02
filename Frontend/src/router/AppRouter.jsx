@@ -13,18 +13,16 @@ const AppRouter = () => {
 	console.log("Developed by AR");
 
 	return (
-		<React.StrictMode>
-			<Router>
-				{showSignup ? <SignUp /> : <></>}
-				{showSignin ? <SignIn /> : <></>}
-				<Navbar />
-				<Chatbot />
-				<Routes>
-					<Route path="/" element={<Portfolio />} />
-				</Routes>
-				<ChatButton />
-			</Router>
-		</React.StrictMode>
+		<Router>
+			{showSignup ? <SignUp /> : <></>}
+			{showSignin ? <SignIn /> : <></>}
+			<Navbar />
+			<Chatbot />
+			<Routes>
+				<Route path="/" element={<Portfolio />} />
+			</Routes>
+			<ChatButton />
+		</Router>
 	);
 };
 

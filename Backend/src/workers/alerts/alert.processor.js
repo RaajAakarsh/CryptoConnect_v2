@@ -26,9 +26,7 @@ const worker = new Worker(
                 job.data
             );
 
-            // Notification delivery will be added here.
-            // For now, the alert has already been
-            // persisted as triggered in MongoDB.
+            // Notification delivery will be added here
 
             alertJobsProcessedTotal.inc();
         } catch (error) {
@@ -63,4 +61,4 @@ worker.on("failed", (job, error) => {
 
 console.log(
     "Alert processor started"
-);
+);f

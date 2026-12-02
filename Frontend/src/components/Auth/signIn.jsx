@@ -19,6 +19,12 @@ const SignIn = () => {
 		setShowSignup(true);
 	};
 
+	const handleBackgroundClick = (event) => {
+		if (event.target === event.currentTarget) {
+			setShowSignin(false);
+		}
+	};
+
 	const handleSubmit = async (event) => {
 		event.preventDefault();
 		setLoading(true);
@@ -58,7 +64,10 @@ const SignIn = () => {
 	};
 
 	return (
-		<div className="sign-up-container">
+		<div
+			className="sign-up-container"
+			onClick={handleBackgroundClick}
+		>
 			<div className="sign-up-inner-container">
 				<h2>Sign In</h2>
 				<form onSubmit={handleSubmit}>

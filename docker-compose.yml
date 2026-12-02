@@ -2,6 +2,7 @@ services:
   redis:
     image: redis:7-alpine
     container_name: cryptoconnect-redis
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
     volumes:
       - redis-data:/data
     healthcheck:

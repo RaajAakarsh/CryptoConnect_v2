@@ -1,44 +1,83 @@
 const Alert = require("../models/Alert");
+const {
+    getMatchingAlertIds,
+    removeAlertIdFromIndex
+} = require("./alertIndex.service");
+
+const processCandidate = async (ticker, alertId, condition) => {
+    const priceFilter =
+        condition === "above"
+            ? { $lte: ticker.price }
+            : { $gte: ticker.price };
+
+    const updatedAlert = await Alert.findOneAndUpdate(
+        {
+            _id: alertId,
+            binanceSymbol: ticker.symbol,
+            condition,
+            status: "active",
+            targetPrice: priceFilter
+        },
+        {
+            $set: {
+                status: "triggered",
+                triggered: true,
+                triggeredAt: new Date(),
+                triggeredPrice: ticker.price
+            }
+        },
+        {
+            new: true
+        }
+    );
+
+    try {
+        await removeAlertIdFromIndex(ticker.symbol, condition, alertId);
+    } catch (error) {
+        console.error(
+            `Failed to remove alert ${alertId} from Redis ZSET:`,
+            error.message
+        );
+    }
+
+    return updatedAlert;
+};
 
 const evaluateTicker = async (ticker) => {
-    const alerts = await Alert.find({
-        binanceSymbol: ticker.symbol,
-        triggered: false
-    });
+    if (
+        !ticker ||
+        !ticker.symbol ||
+        typeof ticker.price !== "number" ||
+        !Number.isFinite(ticker.price)
+    ) {
+        return [];
+    }
 
-    for (const alert of alerts) {
-        const triggered =
-            alert.condition === "above"
-                ? ticker.price >= alert.targetPrice
-                : ticker.price <= alert.targetPrice;
+    const { aboveIds, belowIds } = await getMatchingAlertIds(
+        ticker.symbol,
+        ticker.price
+    );
 
-        if (!triggered) {
-            continue;
-        }
+    if (aboveIds.length === 0 && belowIds.length === 0) {
+        return [];
+    }
 
-        const updatedAlert =
-            await Alert.findOneAndUpdate(
-                {
-                    _id: alert._id,
-                    triggered: false
-                },
-                {
-                    $set: {
-                        triggered: true,
-                        triggeredAt: new Date()
-                    }
-                },
-                {
-                    new: true
-                }
-            );
+    const candidates = [
+        ...aboveIds.map((id) => ({ id, condition: "above" })),
+        ...belowIds.map((id) => ({ id, condition: "below" }))
+    ];
+
+    const triggeredAlerts = [];
+
+    for (const { id, condition } of candidates) {
+        const updatedAlert = await processCandidate(ticker, id, condition);
 
         if (updatedAlert) {
-            return updatedAlert;
+            triggeredAlerts.push(updatedAlert);
         }
     }
 
-    return null;
+    return triggeredAlerts;
 };
 
 module.exports = {

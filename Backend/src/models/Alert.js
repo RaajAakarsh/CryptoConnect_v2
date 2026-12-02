@@ -34,7 +34,21 @@ const alertSchema = new mongoose.Schema(
 
         targetPrice: {
             type: Number,
-            required: true
+            required: true,
+            validate: {
+                validator: (value) =>
+                    typeof value === "number" &&
+                    Number.isFinite(value) &&
+                    value > 0,
+                message: "targetPrice must be a positive finite number"
+            }
+        },
+
+        status: {
+            type: String,
+            enum: ["active", "paused", "triggered"],
+            default: "active",
+            index: true
         },
 
         triggered: {
@@ -46,12 +60,20 @@ const alertSchema = new mongoose.Schema(
         triggeredAt: {
             type: Date,
             default: null
+        },
+
+        triggeredPrice: {
+            type: Number,
+            default: null
         }
     },
     {
         timestamps: true
     }
 );
+
+alertSchema.index({ user: 1, createdAt: -1 });
+alertSchema.index({ status: 1, binanceSymbol: 1 });
 
 module.exports = mongoose.model(
     "Alert",

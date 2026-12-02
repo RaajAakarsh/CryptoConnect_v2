@@ -31,7 +31,8 @@ const signupUser = async ({
     const token = jwt.sign(
         {
             userId: user._id,
-            email: user.email
+            email: user.email,
+            firstname: user.firstname,
         },
         JWT_SECRET,
         {
@@ -78,7 +79,8 @@ const signinUser = async ({
     const token = jwt.sign(
         {
             userId: user._id,
-            email: user.email
+            email: user.email,
+            firstname: user.firstname,
         },
         JWT_SECRET,
         {
