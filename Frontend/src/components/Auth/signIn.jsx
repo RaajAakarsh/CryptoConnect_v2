@@ -2,6 +2,7 @@ import { AuthContext } from "../../context/authContext";
 import { api } from "../../services/api";
 import "./signUp.css";
 import { useContext, useState } from "react";
+import { toast } from "sonner";
 
 const SignIn = () => {
 	const [email, setEmail] = useState("");
@@ -46,6 +47,7 @@ const SignIn = () => {
 
 			setSuccessMsg(true);
 			setErrorMsg("User signed in successfully!");
+			toast.success("Signed in successfully!");
 
 			setTimeout(() => {
 				setToken(token);
@@ -54,6 +56,7 @@ const SignIn = () => {
 
 		} catch (error) {
 			console.error("Error signing in:", error);
+			toast.error(error.message || "Invalid email or password");
 
 			setPasswordError(true);
 			setErrorMsg(error.message);

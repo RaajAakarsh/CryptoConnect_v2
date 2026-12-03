@@ -3,6 +3,7 @@ import navbar_logo from "../../assets/navbar-logo.png";
 import { useContext } from "react";
 // import { CoinContext } from "../../context/coinContext";
 import { AuthContext } from "../../context/authContext";
+import { toast } from "sonner";
 
 const Navbar = () => {
     // const { setCurrency } = useContext(CoinContext);
@@ -19,6 +20,7 @@ const Navbar = () => {
     const handleLogout = () => {
         localStorage.removeItem("token");
         setToken("");
+        toast.info("Logged out successfully");
     };
 
     const handleAuthForm = () => {

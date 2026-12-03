@@ -10,6 +10,7 @@ import starred from "../../assets/starred.png";
 import next from "../../assets/next.png";
 import previous from "../../assets/Previous.png";
 import not_starred from "../../assets/not_starred.png";
+import { toast } from "sonner";
 
 const PAGE_SIZE = 10;
 
@@ -60,6 +61,7 @@ const CryptoTable = ({ displayCoin }) => {
 						method: "DELETE"
 					}
 				);
+				toast.info(`${coin.name} removed from watchlist`);
 			} else {
 				await api(
 					"/api/watchlist",
@@ -74,6 +76,7 @@ const CryptoTable = ({ displayCoin }) => {
 						})
 					}
 				);
+				toast.success(`${coin.name} added to watchlist`);
 			}
 
 			await getWatchlistCoins();
@@ -82,6 +85,7 @@ const CryptoTable = ({ displayCoin }) => {
 				"Error updating watchlist:",
 				error
 			);
+			toast.error(error.message || "Failed to update watchlist");
 		}
 	};
 

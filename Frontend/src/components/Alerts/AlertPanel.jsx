@@ -4,6 +4,7 @@ import { CoinContext } from "../../context/coinContext";
 import { AuthContext } from "../../context/authContext";
 import { api } from "../../services/api";
 import "./alertPanel.css";
+import { toast } from "sonner";
 
 const AlertPanel = ({ isOpen = true, onClose = () => { } }) => {
     const { allCoin } = useContext(CoinContext);
@@ -43,10 +44,12 @@ const AlertPanel = ({ isOpen = true, onClose = () => { } }) => {
 
         if (!coin || !coin.binanceSymbol) {
             console.error("Selected coin has no Binance mapping");
+            toast.warning("This coin does not support price alerts");
             return;
         }
 
         if (!targetPrice || Number(targetPrice) <= 0) {
+            toast.warning("Please enter a valid target price");
             return;
         }
 
@@ -64,12 +67,17 @@ const AlertPanel = ({ isOpen = true, onClose = () => { } }) => {
                 })
             });
 
+            toast.success(
+                `Alert set: ${coin.symbol.toUpperCase()} ${condition} $${Number(targetPrice).toLocaleString()}`
+            );
+
             setSelectedCoin("");
             setTargetPrice("");
 
             await fetchAlerts();
         } catch (error) {
             console.error("Error creating alert:", error);
+            toast.error(error.message || "Failed to create alert");
         } finally {
             setLoading(false);
         }
@@ -81,6 +89,8 @@ const AlertPanel = ({ isOpen = true, onClose = () => { } }) => {
                 method: "DELETE"
             });
 
+            toast.success("Alert deleted");
+
             setAlerts((currentAlerts) =>
                 currentAlerts.filter(
                     (alert) => alert._id !== alertId
@@ -88,6 +98,7 @@ const AlertPanel = ({ isOpen = true, onClose = () => { } }) => {
             );
         } catch (error) {
             console.error("Error deleting alert:", error);
+            toast.error(error.message || "Failed to delete alert");
         }
     };
 
@@ -106,6 +117,8 @@ const AlertPanel = ({ isOpen = true, onClose = () => { } }) => {
                 method: "PATCH"
             });
 
+            toast.info(`Alert ${action === "pause" ? "paused" : "resumed"}`);
+
             setAlerts((currentAlerts) =>
                 currentAlerts.map((item) =>
                     item._id === alert._id ? updated : item
@@ -113,6 +126,7 @@ const AlertPanel = ({ isOpen = true, onClose = () => { } }) => {
             );
         } catch (error) {
             console.error(`Error trying to ${action} alert:`, error);
+            toast.error(error.message || `Failed to ${action} alert`);
         }
     };
 

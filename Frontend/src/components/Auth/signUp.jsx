@@ -2,6 +2,7 @@ import { AuthContext } from "../../context/authContext";
 import { api } from "../../services/api";
 import "./signUp.css";
 import { useContext, useState } from "react";
+import { toast } from "sonner";
 
 const SignUp = () => {
 	const [email, setEmail] = useState("");
@@ -35,9 +36,13 @@ const SignUp = () => {
 		if (password.length < 8 || recheckPassword.length < 8) {
 			setPasswordError(true);
 			setErrorMsg("Password must be atleast 8 characters");
+			toast.warning("Password must be at least 8 characters");
+			setLoading(false)
 		} else if (password !== recheckPassword) {
 			setPasswordError(true);
 			setErrorMsg("Passwords Do Not Match");
+			toast.error("Passwords do not match");
+			setLoading(false);
 		} else {
 
 			const formData = {
@@ -61,6 +66,7 @@ const SignUp = () => {
 
 				setSuccessMsg(true);
 				setErrorMsg("User signed up successfully!");
+				toast.success("Account created! Welcome to CryptoConnect.");
 
 				setTimeout(() => {
 					setToken(token);
@@ -69,6 +75,7 @@ const SignUp = () => {
 
 			} catch (error) {
 				console.error("Error signing up :", error);
+				toast.error(error.message || "Sign up failed");
 
 				setPasswordError(true);
 				setErrorMsg(error.message);

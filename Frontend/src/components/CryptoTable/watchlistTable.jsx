@@ -9,6 +9,7 @@ import next from "../../assets/next.png";
 import previous from "../../assets/Previous.png";
 import not_starred from "../../assets/not_starred.png";
 import { api } from "../../services/api";
+import { toast } from "sonner";
 
 const PAGE_SIZE = 10;
 
@@ -48,8 +49,10 @@ const WatchlistTable = ({ displayCoin }) => {
 			});
 
 			await getWatchlistCoins();
+			toast.info(`Coin removed from watchlist`);
 		} catch (error) {
 			console.error("Error removing coin from watchlist:", error);
+			toast.error(error.message || "Failed to remove coin from watchlist");
 		}
 	};
 
