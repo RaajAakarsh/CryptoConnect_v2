@@ -336,3 +336,16 @@
 	margin: auto 0;
 	padding: 20px 0;
 }
+
+@media only screen and (max-width: 550px) {
+	.alert-drawer {
+		width: 92vw;
+		max-width: 92vw;
+		padding: 18px 14px;
+	}
+
+	.form-row {
+		flex-direction: column;
+		align-items: stretch;
+	}
+}

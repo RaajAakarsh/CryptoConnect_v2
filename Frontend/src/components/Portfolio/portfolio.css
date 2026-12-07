@@ -92,6 +92,7 @@
 		background-color: rgba(255, 255, 255, 0.04);
 		border-radius: 10px;
 		padding: 15px;
+		margin-right: 0;
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
@@ -106,9 +107,46 @@
 
 	.portfolio-header form {
 		position: static;
+		width: 100%;
+		box-sizing: border-box;
+		height: auto;
+		padding: 3px 3px 3px 10px;
+	}
+
+	.portfolio-header form input {
+		min-width: 0;
+		padding-left: 4px;
+		font-size: 14px;
+	}
+
+	.portfolio-header form button {
+		font-size: 14px;
+		padding: 5px 12px;
+		flex-shrink: 0;
 	}
 
 	.portfolio-table-switch {
-		padding: 5px;
+		box-sizing: border-box;
+		padding: 8px 0;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px;
+	}
+
+	.portfolio-table-switch-alerts {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px;
+	}
+
+	.portfolio-table-switch button {
+		white-space: nowrap;
+		font-size: 13px;
+		padding: 8px 14px;
+	}
+
+	.price-alert-button {
+		margin-left: 0;
 	}
 }

@@ -139,8 +139,12 @@
 
 	.watchlist-crypto-table-pagination-container {
 		display: flex;
-		align-items: flex-start;
-		justify-content: flex-start;
+		align-items: center;
+		justify-content: center;
+		position: sticky;
+		left: 0;
+		max-width: calc(100vw - 40px);
+		box-sizing: border-box;
 	}
 
 	.watchlist-crypto-table-pagination {
