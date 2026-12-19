@@ -184,12 +184,16 @@ const CryptoTable = ({ displayCoin }) => {
 											: "crypto-table-layout-red"
 									}
 								>
-									{Math.floor(item.price_change_percentage_24h * 100) / 100}
+									{typeof item.price_change_percentage_24h === "number"
+										? Math.floor(item.price_change_percentage_24h * 100) / 100
+										: "0.00"}
 								</p>
 								<p id="table-col-5">{item.high_24h}</p>
 								<p id="table-col-6">{item.low_24h}</p>
 								<p id="table-col-7">
-									{currency.symbol} {item.market_cap.toLocaleString()}
+									{item.market_cap != null
+										? `${currency.symbol} ${item.market_cap.toLocaleString()}`
+										: "N/A"}
 								</p>
 							</div>
 						))

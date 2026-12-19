@@ -1,6 +1,6 @@
 import "./portfolio.css";
 import ParticlesComponent from "../Background/particles";
-import { useEffect, useContext, useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import CryptoTable from "../CryptoTable/table";
 import WatchlistTable from "../CryptoTable/watchlistTable";
 import { CoinContext } from "../../context/coinContext";
@@ -17,10 +17,27 @@ const Portfolio = () => {
 	const { allCoin, watchListDisp, loading, error } = useContext(CoinContext);
 	const { isAuthenticated } = useContext(AuthContext);
 
-	const [displayCoin, setDisplayCoin] = useState([]);
+	// const [displayCoin, setDisplayCoin] = useState([]);
 	const [showAllCoins, setShowAllCoins] = useState(true);
 	const [coinSearch, setCoinSearch] = useState("");
 	const [showAlert, setShowAlert] = useState(false);
+
+	const [searchQuery, setSearchQuery] = useState("");
+
+	const displayCoin = useMemo(() => {
+		const query = searchQuery.trim().toLowerCase();
+
+		if (!query) {
+			return allCoin;
+		}
+
+		return allCoin.filter((item) => {
+			return (
+				item.name.toLowerCase().includes(query) ||
+				item.symbol.toLowerCase().includes(query)
+			);
+		});
+	}, [allCoin, searchQuery]);
 
 	const handleShowAllCoins = () => {
 		setShowAllCoins(true);
@@ -30,42 +47,28 @@ const Portfolio = () => {
 		setShowAllCoins(false);
 	};
 
-	useEffect(() => {
-		setDisplayCoin(allCoin);
-	}, [allCoin]);
+	// useEffect(() => {
+	// 	setDisplayCoin(allCoin);
+	// }, [allCoin]);
 
 	const coinSearchFn = (event) => {
-		setCoinSearch(event.target.value);
+		const value = event.target.value;
 
-		if (event.target.value === "") {
-			setDisplayCoin(allCoin);
+		setCoinSearch(value);
+
+		if (value === "") {
+			setSearchQuery("");
 		}
 	};
 
-	const handleCoinSearch = async (event) => {
+	const handleCoinSearch = (event) => {
 		event.preventDefault();
-
-		const coins = allCoin.filter((item) => {
-			return (
-				item.name.toLowerCase().includes(coinSearch.toLowerCase()) ||
-				item.symbol.toLowerCase().includes(coinSearch.toLowerCase())
-			);
-		});
-
-		setDisplayCoin(coins);
+		setSearchQuery(coinSearch);
 	};
 
 	const handleAlert = () => {
 		setShowAlert(!showAlert);
 	}
-
-	// if (loading) {
-	// 	return <div>Loading market data...</div>;
-	// }
-
-	// if (error) {
-	// 	return <div>Error loading market data: {error}</div>;
-	// }
 
 	return (
 		<>
@@ -131,7 +134,7 @@ const Portfolio = () => {
 								Price Alerts
 							</button>
 
-							
+
 						</div>
 					</div>
 				)}

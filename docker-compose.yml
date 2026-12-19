@@ -3,6 +3,7 @@ services:
     image: redis:7-alpine
     container_name: cryptoconnect-redis
     command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    restart: unless-stopped
     volumes:
       - redis-data:/data
     healthcheck:
@@ -133,6 +134,7 @@ services:
   grafana:
     image: grafana/grafana:latest
     container_name: cryptoconnect-grafana
+    restart: unless-stopped
     ports:
       - "127.0.0.1:3001:3000"
     volumes:
