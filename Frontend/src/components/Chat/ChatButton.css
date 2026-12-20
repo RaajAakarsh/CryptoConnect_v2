@@ -6,6 +6,7 @@
     z-index: 25;
     border: solid white 2px;
     border-radius: 50%;
+    cursor: pointer;
     transition: all 0.3s;
 }
 
