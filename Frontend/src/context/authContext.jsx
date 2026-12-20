@@ -70,7 +70,7 @@ const AuthContextProvider = (props) => {
 			setisAuthenticated(true);
 			setShowSignin(false);
 			setShowSignup(false);
-			setUser(decodedToken.name || decodedToken.email || "");
+			setUser(decodedToken.firstname || decodedToken.email || "");
 		} catch (error) {
 			console.error("Failed to decode token:", error);
 			localStorage.removeItem("token");
