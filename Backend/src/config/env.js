@@ -26,6 +26,10 @@ DB_URL: process.env.DB_URL,
         Number(process.env.MARKET_COIN_LIMIT) || 250,
 
     METRICS_PORT: Number(process.env.METRICS_PORT) || 9101,
+
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+
+    GEMINI_MODEL: process.env.GEMINI_MODEL || "gemini-2.5-flash",
 };
 
 module.exports = env;
